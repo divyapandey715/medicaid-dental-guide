@@ -91,6 +91,11 @@ h1{font-size:clamp(34px,6vw,56px);letter-spacing:-.02em;max-width:13ch}
 .c-yes{background:var(--yes-soft);color:var(--yes)}.c-no{background:var(--no-soft);color:var(--no)}.c-pa{background:var(--warn-soft);color:var(--warn)}
 
 .help{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:22px;margin:44px auto 60px;align-items:start}
+.help.solo{grid-template-columns:minmax(0,1fr);max-width:640px;margin-left:0}
+.other h3{font-size:18px;margin:22px 0 8px}
+.other ul{display:flex;flex-direction:column;gap:6px;color:var(--fg)}
+.other .call{background:var(--accent-soft);border-radius:14px;padding:14px 16px;margin-top:18px}
+.other .call a{color:inherit;font-weight:700;white-space:nowrap}
 .help h2{font-size:23px;margin-bottom:10px}
 details{border-top:1px solid var(--line);padding:14px 0}
 summary{cursor:pointer;font-weight:600}
@@ -128,28 +133,30 @@ ul{padding-left:20px}
 </style>
 </head>
 <body>
-<div class="draft"><div class="in"><strong>Draft for review.</strong> Student project prototype, not official MUSoD guidance. Built from the internal Coordinators Guideline (Section II). Updated with answers and documents from Patient Financial Services, who haven’t reviewed this page itself. School leadership has not yet approved it for patients.</div></div>
+<div class="draft"><div class="in"><strong>Draft for review.</strong> Student project prototype, not official MUSoD guidance. Built from the internal Coordinators Guideline (Section II). Updated with answers and documents from Patient Financial Services, who haven’t reviewed this page itself. School leadership has not yet approved it for patients. The Medicare, private insurance and no-insurance sections are general information that PFS hasn’t reviewed yet.</div></div>
 <header class="hero">
   <div class="in">
     <svg class="tooth" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true"><path d="M20 8c-8 0-13 6-13 15 0 7 3 11 4 18 1 8 3 16 7 16 5 0 4-17 14-17s9 17 14 17c4 0 6-8 7-16 1-7 4-11 4-18 0-9-5-15-13-15-5 0-8 3-12 3s-7-3-12-3z"/></svg>
     <div style="position:relative">
-    <h1>What your plan covers this year</h1>
-    <p class="lede">Pick your Wisconsin Medicaid dental plan and age. You’ll see which services are covered at the dental school and how often you can get them.</p>
+    <h1>What does my dental coverage cover?</h1>
+    <p class="lede">Pick the kind of coverage you have. If you have Wisconsin Medicaid, you’ll see which services are covered at the dental school and how often you can get them.</p>
     <div class="picks">
-      <div class="pick"><span class="l" id="plan-l">Your plan</span><div class="seg" id="plan" role="group" aria-labelledby="plan-l"></div></div>
-      <div class="pick"><span class="l" id="age-l">Patient’s age</span><div class="seg" id="age" role="group" aria-labelledby="age-l"></div></div>
+      <div class="pick"><span class="l" id="kind-l">Your coverage</span><div class="seg" id="kind" role="group" aria-labelledby="kind-l"></div></div>
+      <div class="pick mcd"><span class="l" id="plan-l">Your plan</span><div class="seg" id="plan" role="group" aria-labelledby="plan-l"></div></div>
+      <div class="pick mcd"><span class="l" id="age-l">Patient’s age</span><div class="seg" id="age" role="group" aria-labelledby="age-l"></div></div>
     </div>
     </div>
   </div>
 </header>
 <main class="in">
-  <section class="glance">
+  <section class="glance mcd">
     <h2>Your year at a glance</h2>
     <p class="who" id="who" aria-live="polite"></p>
     <div class="tiles" id="tiles"></div>
     <p class="fine">Medicaid counts “per year” as 365 days from your last visit, not January to December. “Twice a year” means at least 6 months apart.</p>
   </section>
-  <div class="main">
+  <section class="glance other" id="other" hidden></section>
+  <div class="main mcd">
     <aside class="side"><nav id="nav" aria-label="Types of care"></nav></aside>
     <div>
       <h2 class="h">All services</h2>
@@ -158,8 +165,8 @@ ul{padding-left:20px}
       <div id="groups"></div>
     </div>
   </div>
-  <div class="help">
-    <section class="card">
+  <div class="help" id="help">
+    <section class="card mcd">
     <h2>Not sure which plan you have?</h2>
     <details open>
       <summary>How to tell your plan</summary>
@@ -297,9 +304,36 @@ const TILES=[
   {l:"bitewing X-ray sets",f:()=>2}
 ];
 
-const state={plan:"eds",age:"adult",show:"all"};
+const KINDS=[
+  {id:"medicaid",name:"Medicaid / BadgerCare",sub:"Wisconsin Medicaid"},
+  {id:"medicare",name:"Medicare",sub:"Age 65+ or disability"},
+  {id:"private",name:"Private insurance",sub:"Through work or bought yourself"},
+  {id:"none",name:"No insurance"}
+];
+const PFS=`<p class="call"><strong>Before your visit,</strong> call Patient Financial Services at <a href="tel:+14142885902">414-288-5902</a> with your insurance card handy. They can tell you how your coverage works at the dental school.</p>`;
+const PFS_NONE=`<p class="call"><strong>Before your visit,</strong> call Patient Financial Services at <a href="tel:+14142885902">414-288-5902</a> to ask about costs and payment options.</p>`;
+const ASK=`<h3>Questions to ask your plan</h3><ul>
+  <li>What’s my yearly dental limit (annual maximum)?</li>
+  <li>Do I have a deductible to pay first?</li>
+  <li>Are crowns, root canals and dentures covered, and how much will I pay?</li>
+  <li>Is there a waiting period before some services are covered?</li>
+  <li>Do I need to see a dentist in the plan’s network?</li></ul>`;
+const OTHER={
+ medicare:`<h2>If you have Medicare</h2><ul style="margin-top:12px">
+  <li>Original Medicare (Parts A and B) doesn’t cover routine dental care like cleanings, fillings or dentures.</li>
+  <li>Many Medicare Advantage plans include some dental care, but every plan is different, so this guide can’t list what yours covers.</li>
+  <li>If you also have Wisconsin Medicaid with dental benefits, pick <strong>Medicaid / BadgerCare</strong> above to see what it covers.</li></ul>${PFS}${ASK}`,
+ private:`<h2>If you have private dental insurance</h2><ul style="margin-top:12px">
+  <li>Every plan is different. Your plan’s benefits summary lists what’s covered and how much you pay.</li>
+  <li>If you also have Wisconsin Medicaid, pick <strong>Medicaid / BadgerCare</strong> above. Your private insurance pays first.</li></ul>${PFS}${ASK}
+  <h3>Buying your own plan</h3><p>You can buy a dental plan yourself, for example from Delta Dental of Wisconsin or through HealthCare.gov. When you compare plans, look at the monthly cost, yearly maximum, deductible and waiting periods, and whether crowns and dentures are covered.</p>`,
+ none:`<h2>If you don’t have dental insurance</h2><ul style="margin-top:12px">
+  <li>You may qualify for BadgerCare Plus (Wisconsin Medicaid), which covers dental care. You can check and apply at <a href="https://access.wisconsin.gov">ACCESS.wisconsin.gov</a>.</li>
+  <li>You can also buy a dental plan yourself. Many plans make you wait months before covering bigger work like crowns or dentures.</li></ul>${PFS_NONE}`
+};
+const state={kind:"medicaid",plan:"eds",age:"adult",show:"all"};
 try{const s=JSON.parse(localStorage.getItem("dy-pick")||"{}");
-  if(PLANS.some(x=>x.id===s.plan))state.plan=s.plan;if(AGES.some(x=>x.id===s.age))state.age=s.age;}catch(e){}
+  if(KINDS.some(x=>x.id===s.kind))state.kind=s.kind;if(PLANS.some(x=>x.id===s.plan))state.plan=s.plan;if(AGES.some(x=>x.id===s.age))state.age=s.age;}catch(e){}
 
 const $=id=>document.getElementById(id);
 const svg=d=>`<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -311,13 +345,17 @@ function seg(key,opts){
   opts.forEach(o=>{
     const b=document.createElement("button");b.type="button";b.id=key+"-"+o.id;
     b.innerHTML=o.name+(o.sub?`<small>${o.sub}</small>`:"")+(key==="show"?"<span></span>":"");
-    b.onclick=()=>{state[key]=o.id;try{localStorage.setItem("dy-pick",JSON.stringify({plan:state.plan,age:state.age}))}catch(e){};render()};
+    b.onclick=()=>{state[key]=o.id;try{localStorage.setItem("dy-pick",JSON.stringify({kind:state.kind,plan:state.plan,age:state.age}))}catch(e){};render()};
     $(key).appendChild(b);
   });
 }
 function render(){
   const p=state.plan,a=state.age,find=(l,id)=>l.find(x=>x.id===id);
-  [["plan",PLANS],["age",AGES],["show",SHOW]].forEach(([k,l])=>l.forEach(o=>$(k+"-"+o.id).setAttribute("aria-pressed",state[k]===o.id)));
+  [["kind",KINDS],["plan",PLANS],["age",AGES],["show",SHOW]].forEach(([k,l])=>l.forEach(o=>$(k+"-"+o.id).setAttribute("aria-pressed",state[k]===o.id)));
+  const m=state.kind==="medicaid";
+  document.querySelectorAll(".mcd").forEach(e=>e.hidden=!m);
+  $("other").hidden=m;$("help").classList.toggle("solo",!m);
+  if(!m){$("other").innerHTML=OTHER[state.kind];return}
   $("who").textContent=`${find(PLANS,p).name}, age ${find(AGES,a).name}`;
   $("tiles").innerHTML=TILES.map(t=>{const n=t.f(p,a);return `<div class="tile"><b>${n}<span class="pips">${TOOTH.repeat(n)}</span></b><span class="t">${(n===1?t.l.replace(/s$/,""):t.l).replace("X-ray","X\u2011ray")} per year</span></div>`}).join("");
   const all=GROUPS.map((g,i)=>({title:g.title,i,rows:g.items.map(it=>({it,r:it.r(p,a)}))}));
@@ -331,7 +369,7 @@ function render(){
     return `<div class="row ${k}"><span class="ic">${ICON[k]}</span><div class="name">${it.n}<span class="code">${it.c}</span></div><div class="chips">${chips}</div><div class="rule">${r.t}</div></div>`;
   }).join("")}</section>`).join("");
 }
-seg("plan",PLANS);seg("age",AGES);seg("show",SHOW);
+seg("kind",KINDS);seg("plan",PLANS);seg("age",AGES);seg("show",SHOW);
 render();
 </script>
 
