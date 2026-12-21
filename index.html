@@ -95,6 +95,7 @@ h1{font-size:clamp(34px,6vw,56px);letter-spacing:-.02em;max-width:13ch}
 .other h3{font-size:18px;margin:22px 0 8px}
 .other ul{display:flex;flex-direction:column;gap:6px;color:var(--fg)}
 .other a{color:var(--accent);font-weight:600}
+.other .ins{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px 18px;margin-top:10px}
 .other .call{background:var(--accent-soft);border-radius:14px;padding:14px 16px;margin-top:18px}
 .other .call a{color:inherit;font-weight:700;white-space:nowrap}
 .help h2{font-size:23px;margin-bottom:10px}
@@ -328,7 +329,8 @@ const OTHER={
  private:`<h2>If you have private dental insurance</h2><ul style="margin-top:12px">
   <li>Every plan is different. Your plan’s benefits summary lists what’s covered and how much you pay.</li>
   <li>If you also have Wisconsin Medicaid, pick <strong>Medicaid / BadgerCare</strong> above. Your private insurance pays first.</li></ul>${PFS}${ASK}
-  <h3>Buying your own plan</h3><p>You can buy a dental plan yourself, for example from Delta Dental of Wisconsin or through <a href="https://www.healthcare.gov/coverage/dental-coverage/" target="_blank" rel="noopener">HealthCare.gov</a>. When you compare plans, look at the monthly cost, yearly maximum, deductible and waiting periods, and whether crowns and dentures are covered. Some plans make you wait 6 to 12 months before they cover fillings, crowns or other bigger work.</p>`,
+  <h3>Buying your own plan</h3><p>You can buy a dental plan yourself, for example from Delta Dental of Wisconsin or through <a href="https://www.healthcare.gov/coverage/dental-coverage/" target="_blank" rel="noopener">HealthCare.gov</a>. When you compare plans, look at the monthly cost, yearly maximum, deductible and waiting periods, and whether crowns and dentures are covered. Some plans make you wait 6 to 12 months before they cover fillings, crowns or other bigger work.</p>
+  <h3>Dental insurance companies</h3><p>Some companies that sell dental plans in Wisconsin, in alphabetical order. This isn’t a full list or a recommendation, and the dental school may not work with every plan, so check with Patient Financial Services first.</p><ul class="ins"><li><a href="https://www.anthem.com/wi/individual-and-family/dental-insurance" target="_blank" rel="noopener">Anthem Blue Cross Blue Shield</a></li><li><a href="https://my.deltadentalcoversme.com/individual-dental-and-vision-plans/Wisconsin" target="_blank" rel="noopener">Delta Dental of Wisconsin</a></li><li><a href="https://www.guardianlife.com/dental-insurance" target="_blank" rel="noopener">Guardian</a></li><li><a href="https://www.humana.com/dental-insurance/plans-in-wisconsin" target="_blank" rel="noopener">Humana</a></li><li><a href="https://www.metlife.com/insurance/dental-insurance/" target="_blank" rel="noopener">MetLife</a></li><li><a href="https://www.uhone.com/health-insurance/supplemental/dental-insurance" target="_blank" rel="noopener">UnitedHealthcare</a></li></ul>`,
  none:`<h2>If you don’t have dental insurance</h2><ul style="margin-top:12px">
   <li>You may qualify for BadgerCare Plus (Wisconsin Medicaid), which covers dental care. You can check and apply at <a href="https://access.wisconsin.gov" target="_blank" rel="noopener">ACCESS.wisconsin.gov</a>.</li>
   <li>Community health centers see patients without insurance and charge based on your income (a sliding fee). Bring a photo ID and proof of income.</li>
