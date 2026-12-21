@@ -363,4 +363,18 @@ function render(){
   $("who").textContent=`${find(PLANS,p).name}, age ${find(AGES,a).name}`;
   $("tiles").innerHTML=TILES.map(t=>{const n=t.f(p,a);return `<div class="tile"><b>${n}<span class="pips">${TOOTH.repeat(n)}</span></b><span class="t">${(n===1?t.l.replace(/s$/,""):t.l).replace("X-ray","X\u2011ray")} per year</span></div>`}).join("");
   const all=GROUPS.map((g,i)=>({title:g.title,i,rows:g.items.map(it=>({it,r:it.r(p,a)}))}));
-  SHOW.forEach(s=>{$("show
+  SHOW.forEach(s=>{$("show-"+s.id).lastChild.textContent=all.flatMap(g=>g.rows).filter(x=>s.f(x.r)).length});
+  const keep=find(SHOW,state.show).f;
+  const vis=all.map(g=>({...g,rows:g.rows.filter(x=>keep(x.r))})).filter(g=>g.rows.length);
+  $("nav").innerHTML=vis.map(g=>`<a href="#g${g.i}">${g.title}</a>`).join("");
+  $("groups").innerHTML=vis.map(g=>`<section class="card group" id="g${g.i}"><h3>${g.title}</h3>${g.rows.map(({it,r})=>{
+    const k=!r.ok?"no":r.pa?"pa":"yes";
+    const chips=r.ok?`<span class="chip c-yes">Covered</span>`+(r.pa?`<span class="chip c-pa">Needs pre-approval</span>`:""):`<span class="chip c-no">Not covered</span>`;
+    return `<div class="row ${k}"><span class="ic">${ICON[k]}</span><div class="name">${it.n}<span class="code">${it.c}</span></div><div class="chips">${chips}</div><div class="rule">${r.t}</div></div>`;
+  }).join("")}</section>`).join("");
+}
+seg("kind",KINDS);seg("plan",PLANS);seg("age",AGES);seg("show",SHOW);
+render();
+</script>
+
+</body></html>
